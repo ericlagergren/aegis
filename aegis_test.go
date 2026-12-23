@@ -24,9 +24,9 @@ func randbuf(n int) []byte {
 	return p
 }
 
-// TestUpdate128L tests AESIS-128L's Update routine.
+// TestUpdate128L tests AEGIS-128L's Update routine.
 //
-// See [aegis] A.2.1.
+// See RFC 10032, Appendix A.2.1.
 func TestUpdate128L(t *testing.T) {
 	for _, tc := range []struct {
 		before state128L
@@ -46,16 +46,16 @@ func TestUpdate128L(t *testing.T) {
 			},
 			m: [32]byte{
 				0x03, 0x3e, 0x69, 0x75, 0xb9, 0x48, 0x16, 0x87, 0x9e, 0x42,
-				0x91, 0x76, 0x50, 0x95, 0x5a, 0xa0, 0x03, 0x3e, 0x69, 0x75,
-				0xb9, 0x48, 0x16, 0x87, 0x9e, 0x42, 0x91, 0x76, 0x50, 0x95,
-				0x5a, 0xa0,
+				0x91, 0x76, 0x50, 0x95, 0x5a, 0xa0, 0xfc, 0xc1, 0x96, 0x8a,
+				0x46, 0xb7, 0xe9, 0x78, 0x61, 0xbd, 0x6e, 0x89, 0xaf, 0x6a,
+				0xa5, 0x5f,
 			},
 			after: state128L{
 				uint128{0x596ab773e4433ca0, 0x127c73f60536769d},
 				uint128{0x790394041a3d26ab, 0x697bde865014652d},
 				uint128{0x38cf49e4b65248ac, 0xd533041b64dd0611},
 				uint128{0x16d8e58748f437bf, 0xff1797f780337cee},
-				uint128{0x69761320f7dd738b, 0x281cc9f335ac2f5a},
+				uint128{0x9689ecdf08228c74, 0xd7e3360cca53d0a5},
 				uint128{0xa21746bb193a569e, 0x331e1aa985d0d729},
 				uint128{0x09d714e6fcf9177a, 0x8ed1cde7e3d259a6},
 				uint128{0x61279ba73167f0ab, 0x76f0a11bf203bdff},
@@ -72,7 +72,7 @@ func TestUpdate128L(t *testing.T) {
 
 // TestVectors128L tests AEGIS-128L's Encrypt routine.
 //
-// See [aegis] A.2 and https://github.com/jedisct1/rust-aegis/blob/e8f8bba41df8d0e95e8d896f055c472e6d63a162/src/lib.rs#L366
+// See RFC 10032, Appendix A.2 and https://github.com/jedisct1/rust-aegis/blob/e8f8bba41df8d0e95e8d896f055c472e6d63a162/src/lib.rs#L366
 func TestVectors128L(t *testing.T) {
 	for _, tc := range []struct {
 		name           string
@@ -85,16 +85,16 @@ func TestVectors128L(t *testing.T) {
 	}{
 		{
 			name:       "A.2.2",
-			key:        unhex("00000000000000000000000000000000"),
-			nonce:      unhex("00000000000000000000000000000000"),
+			key:        unhex("10010000000000000000000000000000"),
+			nonce:      unhex("10000200000000000000000000000000"),
 			plaintext:  unhex("00000000000000000000000000000000"),
-			ciphertext: unhex("41de9000a7b5e40e2d68bb64d99ebb19f4d997cc9b94227ada4fe4165422b1c8"),
+			ciphertext: unhex("c1c0e58bd913006feba00f4b3cc3594e" + "abe0ece80c24868a226a35d16bdae37a"),
 		},
 		{
 			name:       "A.2.3",
-			key:        unhex("00000000000000000000000000000000"),
-			nonce:      unhex("00000000000000000000000000000000"),
-			ciphertext: unhex("83cc600dc4e3e7e62d4055826174f149"),
+			key:        unhex("10010000000000000000000000000000"),
+			nonce:      unhex("10000200000000000000000000000000"),
+			ciphertext: unhex("c2b879a67def9d74e6c14f708bbcc9b4"),
 		},
 		{
 			name:           "A.2.4",
@@ -153,6 +153,19 @@ func TestVectors128L(t *testing.T) {
 			err:            errOpen,
 		},
 		{
+			name:       "zero-key-nonce",
+			key:        unhex("00000000000000000000000000000000"),
+			nonce:      unhex("00000000000000000000000000000000"),
+			plaintext:  unhex("00000000000000000000000000000000"),
+			ciphertext: unhex("41de9000a7b5e40e2d68bb64d99ebb19f4d997cc9b94227ada4fe4165422b1c8"),
+		},
+		{
+			name:       "zero-key-nonce-empty",
+			key:        unhex("00000000000000000000000000000000"),
+			nonce:      unhex("00000000000000000000000000000000"),
+			ciphertext: unhex("83cc600dc4e3e7e62d4055826174f149"),
+		},
+		{
 			name:           "jedisct1/rust-aegis",
 			key:            []byte("YELLOW SUBMARINE"),
 			nonce:          make([]byte, 16),
@@ -198,9 +211,9 @@ func TestVectors128L(t *testing.T) {
 	}
 }
 
-// TestUpdate256 tests AESIS-256's Update routine.
+// TestUpdate256 tests AEGIS-256's Update routine.
 //
-// See [aegis] A.3.1.
+// See RFC 10032, Appendix A.3.1.
 func TestUpdate256(t *testing.T) {
 	for _, tc := range []struct {
 		before state256
@@ -237,7 +250,7 @@ func TestUpdate256(t *testing.T) {
 
 // TestVectors256 tests AEGIS-256's Encrypt routine.
 //
-// See [aegis] A.3.
+// See RFC 10032, Appendix A.3.
 func TestVectors256(t *testing.T) {
 	for _, tc := range []struct {
 		name           string
@@ -250,16 +263,16 @@ func TestVectors256(t *testing.T) {
 	}{
 		{
 			name:       "A.3.2",
-			key:        unhex("00000000000000000000000000000000" + "00000000000000000000000000000000"),
-			nonce:      unhex("00000000000000000000000000000000" + "00000000000000000000000000000000"),
+			key:        unhex("10010000000000000000000000000000" + "00000000000000000000000000000000"),
+			nonce:      unhex("10000200000000000000000000000000" + "00000000000000000000000000000000"),
 			plaintext:  unhex("00000000000000000000000000000000"),
-			ciphertext: unhex("b98f03a947807713d75a4fff9fc277a6" + "478f3b50dc478ef7d5cf2d0f7cc13180"),
+			ciphertext: unhex("754fc3d8c973246dcc6d741412a4b236" + "3fe91994768b332ed7f570a19ec5896e"),
 		},
 		{
 			name:       "A.3.3",
-			key:        unhex("00000000000000000000000000000000" + "00000000000000000000000000000000"),
-			nonce:      unhex("00000000000000000000000000000000" + "00000000000000000000000000000000"),
-			ciphertext: unhex("f7a0878f68bd083e8065354071fc27c3"),
+			key:        unhex("10010000000000000000000000000000" + "00000000000000000000000000000000"),
+			nonce:      unhex("10000200000000000000000000000000" + "00000000000000000000000000000000"),
+			ciphertext: unhex("e3def978a0f054afd1e761d7553afba3"),
 		},
 		{
 			name:           "A.3.4",
@@ -314,8 +327,21 @@ func TestVectors256(t *testing.T) {
 			key:            unhex("10010000000000000000000000000000" + "00000000000000000000000000000000"),
 			nonce:          unhex("10000200000000000000000000000000" + "00000000000000000000000000000000"),
 			additionalData: unhex("0001020304050607"),
-			ciphertext:     unhex("f373079ed84b2709faee37358458" + "d60b9c2d33ceb058f96e6dd03c215653"),
+			ciphertext:     unhex("f373079ed84b2709faee37358458" + "c60b9c2d33ceb058f96e6dd03c215653"),
 			err:            errOpen,
+		},
+		{
+			name:       "zero-key-nonce",
+			key:        unhex("00000000000000000000000000000000" + "00000000000000000000000000000000"),
+			nonce:      unhex("00000000000000000000000000000000" + "00000000000000000000000000000000"),
+			plaintext:  unhex("00000000000000000000000000000000"),
+			ciphertext: unhex("b98f03a947807713d75a4fff9fc277a6" + "478f3b50dc478ef7d5cf2d0f7cc13180"),
+		},
+		{
+			name:       "zero-key-nonce-empty",
+			key:        unhex("00000000000000000000000000000000" + "00000000000000000000000000000000"),
+			nonce:      unhex("00000000000000000000000000000000" + "00000000000000000000000000000000"),
+			ciphertext: unhex("f7a0878f68bd083e8065354071fc27c3"),
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -531,6 +557,36 @@ func testInPlace(t *testing.T, cfg config) {
 				t.Errorf("bad value at index %d: %#x", i, c)
 			}
 		}
+	}
+}
+
+// RFC 10032, Sections 3 and 4, define P_MAX, A_MAX and C_MAX in bytes.
+func TestLengthLimits(t *testing.T) {
+	const max = 1<<61 - 1
+	for _, tc := range []struct {
+		name      string
+		got, want uint64
+	}{
+		{"MaxPlaintextSize128L", MaxPlaintextSize128L, max},
+		{"MaxAdditionalDataSize128L", MaxAdditionalDataSize128L, max},
+		{"ciphertextMax128L", ciphertextMax128L, max + 16},
+		{"MaxPlaintextSize256", MaxPlaintextSize256, max},
+		{"MaxAdditionalDataSize256", MaxAdditionalDataSize256, max},
+		{"ciphertextMax256", ciphertextMax256, max + 16},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s = %d, want %d", tc.name, tc.got, tc.want)
+		}
+	}
+}
+
+func TestLengthBlock(t *testing.T) {
+	// Both byte counts fit in int32, but their bit counts do not.
+	var got [16]byte
+	putUint128(got[:], lengthBlock(1<<28, 1<<29))
+	want := [16]byte{3: 0x80, 12: 0x01}
+	if got != want {
+		t.Errorf("length block = %x, want %x", got, want)
 	}
 }
 
