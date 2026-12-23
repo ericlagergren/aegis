@@ -1,7 +1,7 @@
-// Package aegis implements the AEGIS AEAD algorithm.
+// Package aegis implements the AEGIS-128L and AEGIS-256 AEAD algorithms
+// with 128-bit authentication tags. See Sections 3 and 4 of [RFC 10032].
 //
-//    [aegis]: https://www.ietf.org/archive/id/draft-denis-aegis-aead-00.html
-//
+// [RFC 10032]: https://www.rfc-editor.org/rfc/rfc10032.html
 package aegis
 
 import (

@@ -3,11 +3,8 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/ericlagergren/aegis.svg)](https://pkg.go.dev/github.com/ericlagergren/aegis)
 
 This module implements the AEGIS-128L and AEGIS-256 AEAD
-algorithms.
-
-See https://competitions.cr.yp.to/round3/aegisv11.pdf or 
-https://www.ietf.org/archive/id/draft-denis-aegis-aead-00.html
-for more information.
+algorithms with 128-bit authentication tags. See Sections 3 and 4
+of [RFC 10032](https://www.rfc-editor.org/rfc/rfc10032.html).
 
 ## Installation
 
@@ -17,9 +14,13 @@ go get github.com/ericlagergren/aegis@latest
 
 ## Usage
 
-The APIs conform to Go's `crypto/cipher` package. Note that the
-following example is not a substitute for reading the package
-documentation.
+`aegis.New` selects AEGIS-128L for a 16-byte key and AEGIS-256
+for a 32-byte key. It returns an error for any other key length.
+The returned `cipher.AEAD` requires a nonce the same length as
+the key. Never reuse a nonce with the same key.
+
+The following example is not a substitute for reading the
+package documentation.
 
 ```go
 package main
