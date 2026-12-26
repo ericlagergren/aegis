@@ -1,7 +1,7 @@
-// Package aegis implements the AEGIS AEAD algorithm.
+// Package aegis implements the AEGIS-128L and AEGIS-256 AEAD algorithms
+// with 128-bit authentication tags. See Sections 3 and 4 of [RFC 10032].
 //
-//    [aegis]: https://www.ietf.org/archive/id/draft-denis-aegis-aead-00.html
-//
+// [RFC 10032]: https://www.rfc-editor.org/rfc/rfc10032.html
 package aegis
 
 import (
@@ -15,6 +15,10 @@ import (
 
 var errOpen = errors.New("aegis: message authentication failure")
 
+// RFC 10032, Sections 3 and 4, limit each input to the largest number
+// of whole bytes whose length in bits fits in a uint64.
+const maxInputSize = 1<<61 - 1
+
 const (
 	// KeySize128L is the size in bytes of an AEGIS-128L key.
 	KeySize128L = 16
@@ -27,13 +31,13 @@ const (
 	BlockSize128L = 32
 
 	// MaxPlaintextSize128L is the size in bytes of the largest
-	// allowed AESGIS-128L plaintext.
-	MaxPlaintextSize128L = 1 << 61
+	// allowed AEGIS-128L plaintext.
+	MaxPlaintextSize128L = maxInputSize
 	// MaxAdditionalDataSize128L is the size in bytes of the
 	// largest allowed AEGIS-128L additional data.
-	MaxAdditionalDataSize128L = 1 << 61
+	MaxAdditionalDataSize128L = maxInputSize
 	// ciphertextMax128L is the size in bytes of the largest
-	// allowed AESGIS-128L ciphertext.
+	// allowed AEGIS-128L ciphertext.
 	ciphertextMax128L = MaxPlaintextSize128L + TagSize128L
 
 	// KeySize256 is the size in bytes of an AEGIS-256 key.
@@ -47,13 +51,13 @@ const (
 	BlockSize256 = 16
 
 	// MaxPlaintextSize256 is the size in bytes of the largest
-	// allowed AESGIS-256 plaintext.
-	MaxPlaintextSize256 = 1 << 61
+	// allowed AEGIS-256 plaintext.
+	MaxPlaintextSize256 = maxInputSize
 	// MaxAdditionalDataSize256 is the size in bytes of the
 	// largest allowed AEGIS-256 additional data.
-	MaxAdditionalDataSize256 = 1 << 61
+	MaxAdditionalDataSize256 = maxInputSize
 	// ciphertextMax256 is the size in bytes of the largest
-	// allowed AESGIS-256 ciphertext.
+	// allowed AEGIS-256 ciphertext.
 	ciphertextMax256 = MaxPlaintextSize256 + TagSize256
 )
 

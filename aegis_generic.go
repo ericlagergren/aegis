@@ -29,7 +29,7 @@ func seal128LGeneric(key *[KeySize128L]byte, nonce *[NonceSize128L]byte, out, pl
 
 	// tag = Finalize(|ad|, |msg|)
 	finalize128L(&s, out[len(out)-TagSize128L:],
-		len(additionalData)*8, len(plaintext)*8)
+		len(additionalData), len(plaintext))
 }
 
 func open128LGeneric(key *[KeySize128L]byte, nonce *[NonceSize128L]byte, out, ciphertext, tag, additionalData []byte) bool {
@@ -54,7 +54,7 @@ func open128LGeneric(key *[KeySize128L]byte, nonce *[NonceSize128L]byte, out, ci
 
 	// expected_tag = Finalize(|ad|, |msg|)
 	expectedTag := make([]byte, TagSize128L)
-	finalize128L(&s, expectedTag, len(additionalData)*8, len(out)*8)
+	finalize128L(&s, expectedTag, len(additionalData), len(out))
 
 	return subtle.ConstantTimeCompare(expectedTag, tag) == 1
 }
@@ -252,14 +252,20 @@ func decryptPartialBlock128L(s *state128L, dst, src []byte) {
 	update128LGeneric(s, v0, v1)
 }
 
-func finalize128L(s *state128L, dst []byte, adLen, mdLen int) {
+// lengthBlock encodes byte lengths as little-endian bit counts.
+// Convert to uint64 before multiplying so the counts fit on 32-bit systems.
+func lengthBlock(adLen, msgLen int) uint128 {
+	return uint128{
+		hi: bits.ReverseBytes64(uint64(adLen) * 8),
+		lo: bits.ReverseBytes64(uint64(msgLen) * 8),
+	}
+}
+
+func finalize128L(s *state128L, dst []byte, adLen, msgLen int) {
 	// TODO(eric): big-endian CPUs.
 
 	// t = S2 ^ (LE64(ad_len) || LE64(msg_len))
-	t := xor(s.s2, uint128{
-		hi: bits.ReverseBytes64(uint64(adLen)),
-		lo: bits.ReverseBytes64(uint64(mdLen)),
-	})
+	t := xor(s.s2, lengthBlock(adLen, msgLen))
 	// Repeat(7, Update(t, t))
 	for i := 0; i < 7; i++ {
 		update128LGeneric(s, t, t)
@@ -299,7 +305,7 @@ func seal256Generic(key *[KeySize256]byte, nonce *[NonceSize256]byte, out, plain
 
 	// tag = Finalize(|ad|, |msg|)
 	finalize256(&s, out[len(out)-TagSize256:],
-		len(additionalData)*8, len(plaintext)*8)
+		len(additionalData), len(plaintext))
 }
 
 func open256Generic(key *[KeySize256]byte, nonce *[NonceSize256]byte, out, ciphertext, tag, additionalData []byte) bool {
@@ -326,7 +332,7 @@ func open256Generic(key *[KeySize256]byte, nonce *[NonceSize256]byte, out, ciphe
 
 	// expected_tag = Finalize(|ad|, |msg|)
 	expectedTag := make([]byte, TagSize256)
-	finalize256(&s, expectedTag, len(additionalData)*8, len(out)*8)
+	finalize256(&s, expectedTag, len(additionalData), len(out))
 
 	return subtle.ConstantTimeCompare(expectedTag, tag) == 1
 }
@@ -489,14 +495,11 @@ func decryptPartialBlock256(s *state256, dst, src []byte) {
 	update256Generic(s, v)
 }
 
-func finalize256(s *state256, dst []byte, adLen, mdLen int) {
+func finalize256(s *state256, dst []byte, adLen, msgLen int) {
 	// TODO(eric): big-endian CPUs.
 
 	// t = S3 ^ (LE64(ad_len) || LE64(msg_len))
-	t := xor(s.s3, uint128{
-		hi: bits.ReverseBytes64(uint64(adLen)),
-		lo: bits.ReverseBytes64(uint64(mdLen)),
-	})
+	t := xor(s.s3, lengthBlock(adLen, msgLen))
 
 	// Repeat(7, Update(t))
 	for i := 0; i < 7; i++ {

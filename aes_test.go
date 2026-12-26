@@ -6,7 +6,7 @@ import (
 
 // TestAESRound tests the AESRound routine.
 //
-// See [aegis] A.1.
+// See RFC 10032, Appendix A.1.
 func TestAESRound(t *testing.T) {
 	for _, tc := range []struct {
 		in  [16]byte
